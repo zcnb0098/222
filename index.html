@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配偶方向查询 - 传统命理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            padding: 45px;
+            max-width: 520px;
+            width: 100%;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .logo img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            padding: 12px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 26px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .input-group {
+            margin-bottom: 22px;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #34495e;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        select {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 17px;
+            border: 2px solid #e8eef3;
+            border-radius: 12px;
+            background: #fafbfc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 18px;
+        }
+        select:hover { border-color: #ff6b6b; background-color: white; }
+        select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.15);
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 107, 107, 0.4);
+        }
+        button:active { transform: translateY(0); }
+        button.secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+        button.secondary:hover {
+            box-shadow: 0 12px 30px rgba(108, 117, 125, 0.4);
+        }
+        .result {
+            margin-top: 30px;
+            padding: 28px;
+            background: linear-gradient(135deg, #fff9f9, #fff5f5);
+            border-radius: 18px;
+            display: none;
+            border: 1px solid #ffeaea;
+        }
+        .result.show {
+            display: block;
+            animation: fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 18px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .direction-main {
+            font-size: 42px;
+            font-weight: 700;
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 10px;
+            text-shadow: 0 2px 10px rgba(231, 76, 60, 0.2);
+        }
+        .direction-axis {
+            font-size: 16px;
+            color: #555;
+            text-align: center;
+            padding-top: 10px;
+            border-top: 1px dashed #ffd6d6;
+            font-weight: 500;
+        }
+        .compass {
+            width: 190px;
+            height: 190px;
+            margin: 28px auto;
+            position: relative;
+        }
+        .compass-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fff 0%, #fafafa 100%);
+            border: 4px solid #ff6b6b;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.25);
+            position: relative;
+        }
+        .compass-center {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 3px 12px rgba(255, 107, 107, 0.5);
+        }
+        .compass-direction {
+            position: absolute;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .compass-n { top: 8px; left: 50%; transform: translateX(-50%); color: #e74c3c; }
+        .compass-s { bottom: 8px; left: 50%; transform: translateX(-50%); color: #27ae60; }
+        .compass-e { right: 8px; top: 50%; transform: translateY(-50%); color: #3498db; }
+        .compass-w { left: 8px; top: 50%; transform: translateY(-50%); color: #f39c12; }
+        .compass-ne { top: 32px; right: 32px; color: #9b59b6; }
+        .compass-se { bottom: 32px; right: 32px; color: #1abc9c; }
+        .compass-sw { bottom: 32px; left: 32px; color: #d35400; }
+        .compass-nw { top: 32px; left: 32px; color: #8e44ad; }
+        .compass-arrow {
+            width: 9px;
+            height: 75px;
+            background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: center bottom;
+            transform: translate(-50%, -100%) rotate(0deg);
+            border-radius: 5px;
+            transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4);
+        }
+        .compass-arrow::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-bottom: 14px solid #e74c3c;
+        }
+        .region-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 14px;
+            border: 1px solid #e9ecef;
+        }
+        .region-title {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 12px;
+            font-weight: 500;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ddd;
+        }
+        .region-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .region-tag {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .region-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+        .info {
+            margin-top: 25px;
+            padding: 18px;
+            background: linear-gradient(135deg, #fff8e1, #fff3cd);
+            border-radius: 12px;
+            font-size: 13px;
+            color: #8b7355;
+            line-height: 1.8;
+            border-left: 4px solid #f39c12;
+        }
+        .info strong { color: #d68910; }
+        .footer {
+            margin-top: 28px;
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .rules-btn {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .rules-btn button {
+            padding: 10px 25px;
+            font-size: 14px;
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+            color: #2c3e50;
+            border-radius: 20px;
+        }
+        .rules-btn button:hover {
+            background: linear-gradient(135deg, #bdc3c7, #95a5a6);
+            box-shadow: 0 6px 20px rgba(189, 195, 199, 0.4);
+        }
+        .rules-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+        .rules-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        .rules-content {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .rules-content h2 {
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .rules-content .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            border: none;
+            font-size: 20px;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .rules-content .close-btn:hover {
+            background: #e0e0e0;
+            color: #555;
+        }
+        .rules-section {
+            margin-bottom: 28px;
+        }
+        .rules-section h3 {
+            font-size: 16px;
+            color: #e74c3c;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 3px solid #e74c3c;
+        }
+        .rules-section p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+        .rules-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .rules-section li {
+            font-size: 14px;
+            color: #555;
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            border-bottom: 1px dashed #eee;
+        }
+        .rules-section li::before {
+            content: '·';
+            position: absolute;
+            left: 5px;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .rules-section .example {
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 12px;
+            border-left: 3px solid #3498db;
+        }
+        .rules-section .example p {
+            margin-bottom: 8px;
+        }
+        .rules-section .example p:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,2 12,12 15,15"/>
+                <line x1="12" y1="2" x2="12" y2="12"/>
+                <line x1="12" y1="12" x2="15" y2="15"/>
+            </svg>
+        </div>
+        <h1>配偶方向查询</h1>
+        
+        <div class="input-group">
+            <label>农历月份</label>
+            <select id="month">
+                <option value="1">正月（寅）</option>
+                <option value="2">二月（卯）</option>
+                <option value="3">三月（辰）</option>
+                <option value="4">四月（巳）</option>
+                <option value="5">五月（午）</option>
+                <option value="6">六月（未）</option>
+                <option value="7">七月（申）</option>
+                <option value="8">八月（酉）</option>
+                <option value="9">九月（戌）</option>
+                <option value="10">十月（亥）</option>
+                <option value="11">冬月（子）</option>
+                <option value="12">腊月（丑）</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>农历日期</label>
+            <select id="day">
+                <option value="1">初一</option><option value="2">初二</option><option value="3">初三</option><option value="4">初四</option><option value="5">初五</option>
+                <option value="6">初六</option><option value="7">初七</option><option value="8">初八</option><option value="9">初九</option><option value="10">初十</option>
+                <option value="11">十一</option><option value="12">十二</option><option value="13">十三</option><option value="14">十四</option><option value="15">十五</option>
+                <option value="16">十六</option><option value="17">十七</option><option value="18">十八</option><option value="19">十九</option><option value="20">二十</option>
+                <option value="21">廿一</option><option value="22">廿二</option><option value="23">廿三</option><option value="24">廿四</option><option value="25">廿五</option>
+                <option value="26">廿六</option><option value="27">廿七</option><option value="28">廿八</option><option value="29">廿九</option><option value="30">三十</option>
+            </select>
+        </div>
+
+        <div class="btn-group">
+            <button onclick="calculateDirection()">查询</button>
+            <button class="secondary" onclick="clearResult()">清除</button>
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-title">您的配偶方向</div>
+            <div class="direction-main" id="direction"></div>
+            <div class="compass">
+                <div class="compass-circle">
+                    <div class="compass-direction compass-n">北</div>
+                    <div class="compass-direction compass-s">南</div>
+                    <div class="compass-direction compass-e">东</div>
+                    <div class="compass-direction compass-w">西</div>
+                    <div class="compass-direction compass-ne">东北</div>
+                    <div class="compass-direction compass-se">东南</div>
+                    <div class="compass-direction compass-sw">西南</div>
+                    <div class="compass-direction compass-nw">西北</div>
+                    <div class="compass-center"></div>
+                </div>
+                <div class="compass-arrow" id="arrow"></div>
+            </div>
+            <div class="direction-axis" id="axis"></div>
+            
+            <div class="region-section">
+                <div class="region-title">推荐地区（以父亲原籍为中心）</div>
+                <div class="region-list" id="regions"></div>
+            </div>
+        </div>
+
+        <div class="info">
+            <strong>重要提示：</strong>
+            <br>1. 方向为"轴线双向"，如"东对西"，配偶可能在东或西任一方向
+            <br>2. 以父亲原籍为定位中心，而非本人出生地
+            <br>3. 本工具仅供娱乐参考，实际缘分由多种因素决定
+        </div>
+
+        <div class="rules-btn">
+            <button onclick="showRules()">查看推算规则</button>
+        </div>
+
+        <div class="footer">
+            传统命理文化 · 仅供娱乐<br>
+            珍惜缘分，用心经营
+        </div>
+    </div>
+
+    <div class="rules-modal" id="rulesModal">
+        <div class="rules-content">
+            <button class="close-btn" onclick="hideRules()">×</button>
+            <h2>配偶方向推算规则</h2>
+            
+            <div class="rules-section">
+                <h3>一、方向重要性</h3>
+                <p>配偶所在方向是影响婚姻和谐的重要因素，方向一致有利于婚姻稳定。</p>
+            </div>
+            
+            <div class="rules-section">
+                <h3>二、预测依据</h3>
+                <p>以个人出生月、日（农历）为基础，结合八卦方位推算。</p>
+            </div>
+            
+            <div class="rules-section">
+                <h3>三、定位方法</h3>
+                <p>以父亲原籍为中心点，推算配偶应在的方位。</p>
+            </div>
+            
+            <div class="rules-section">
+                <h3>四、推算步骤</h3>
+                <ul>
+                    <li>正月（寅）→ 东北</li>
+                    <li>二月（卯）→ 东</li>
+                    <li>三月（辰）→ 东南</li>
+                    <li>四月（巳）→ 东南</li>
+                    <li>五月（午）→ 南</li>
+                    <li>六月（未）→ 西南</li>
+                    <li>七月（申）→ 西南</li>
+                    <li>八月（酉）→ 西</li>
+                    <li>九月（戌）→ 西北</li>
+                    <li>十月（亥）→ 西北</li>
+                    <li>十一月（子）→ 北</li>
+                    <li>十二月（丑）→ 东北</li>
+                </ul>
+                <p style="margin-top:15px;"><strong>数日法：</strong>在对应月份地支上起初一，顺数至出生日。看生日落在哪个地支，对应方位即为配偶方向。</p>
+            </div>
+            
+            <div class="rules-section">
+                <h3>五、示例</h3>
+                <div class="example">
+                    <p><strong>例1：农历11月23日</strong></p>
+                    <p>· 11月为子月（北），从"子"起初一，顺数至23日为"戌"</p>
+                    <p>· 戌为西北方向，对应东南方向</p>
+                    <p>· 配偶方向：西北↔东南轴线上</p>
+                </div>
+                <div class="example">
+                    <p><strong>例2：农历六月初六</strong></p>
+                    <p>· 六月为未月（西南），从"未"起初一，顺数至初六为"子"</p>
+                    <p>· 子为北方，对应南方</p>
+                    <p>· 配偶方向：北↔南轴线上</p>
+                </div>
+            </div>
+            
+            <div class="rules-section">
+                <h3>六、注意事项</h3>
+                <ul>
+                    <li>原籍定义：以父亲原籍为定位中心，而非本人出生地</li>
+                    <li>方向含义：方向为"轴线双向"，如"东对西"，配偶可能在东或西任一方向</li>
+                    <li>本方法仅供娱乐，不可完全迷信</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const branches = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+        const directions = ["北", "东北", "东北", "东", "东南", "东南", "南", "西南", "西南", "西", "西北", "西北"];
+        
+        const monthBranchMap = {
+            1: 2,   // 正月 → 寅(2)
+            2: 3,   // 二月 → 卯(3)
+            3: 4,   // 三月 → 辰(4)
+            4: 5,   // 四月 → 巳(5)
+            5: 6,   // 五月 → 午(6)
+            6: 7,   // 六月 → 未(7)
+            7: 8,   // 七月 → 申(8)
+            8: 9,   // 八月 → 酉(9)
+            9: 10,  // 九月 → 戌(10)
+            10: 11, // 十月 → 亥(11)
+            11: 0,  // 冬月 → 子(0)
+            12: 1   // 腊月 → 丑(1)
+        };
+
+        const directionAngles = {
+            "北": 0, "东北": 45, "东": 90, "东南": 135,
+            "南": 180, "西南": 225, "西": 270, "西北": 315
+        };
+
+        const oppositeDirection = {
+            "北": "南", "南": "北", "东": "西", "西": "东",
+            "东北": "西南", "西南": "东北", "东南": "西北", "西北": "东南"
+        };
+
+        const regionRecommendations = {
+            "北": ["北京", "天津", "河北", "内蒙古", "辽宁", "吉林", "黑龙江"],
+            "南": ["广东", "广西", "海南", "香港", "澳门", "福建南部", "云南南部"],
+            "东": ["山东", "江苏", "浙江", "上海", "安徽东部", "福建"],
+            "西": ["陕西", "甘肃", "青海", "宁夏", "新疆", "四川西部", "西藏"],
+            "东北": ["辽宁", "吉林", "黑龙江", "内蒙古东部", "河北北部"],
+            "东南": ["浙江南部", "福建", "江西", "广东东部", "台湾"],
+            "西南": ["四川", "重庆", "贵州", "云南", "广西西部"],
+            "西北": ["陕西北部", "甘肃", "宁夏", "青海", "新疆", "内蒙古西部"]
+        };
+
+        function calculateDirection() {
+            const month = parseInt(document.getElementById('month').value);
+            const day = parseInt(document.getElementById('day').value);
+            
+            const startBranchIndex = monthBranchMap[month];
+            const currentBranchIndex = (startBranchIndex + day - 1) % 12;
+            const mainDirection = directions[currentBranchIndex];
+            const opposite = oppositeDirection[mainDirection];
+            
+            const resultDiv = document.getElementById('result');
+            const directionDiv = document.getElementById('direction');
+            const axisDiv = document.getElementById('axis');
+            const arrow = document.getElementById('arrow');
+            const regionsDiv = document.getElementById('regions');
+            
+            directionDiv.textContent = mainDirection;
+            axisDiv.textContent = `配偶方向轴线：${mainDirection} ↔ ${opposite}`;
+            
+            arrow.style.transform = `translate(-50%, -100%) rotate(${directionAngles[mainDirection]}deg)`;
+            
+            const regions = [...regionRecommendations[mainDirection], ...regionRecommendations[opposite]];
+            regionsDiv.innerHTML = regions.map(region => 
+                `<span class="region-tag">${region}</span>`
+            ).join('');
+            
+            resultDiv.classList.remove('show');
+            setTimeout(() => {
+                resultDiv.classList.add('show');
+            }, 50);
+        }
+
+        function clearResult() {
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('month').selectedIndex = 0;
+            document.getElementById('day').selectedIndex = 0;
+        }
+
+        function showRules() {
+            document.getElementById('rulesModal').classList.add('show');
+        }
+
+        function hideRules() {
+            document.getElementById('rulesModal').classList.remove('show');
+        }
+
+        document.getElementById('rulesModal').addEventListener('click', function(e) {
+            if (e.target === this) hideRules();
+        });
+    </script>
+</body>
+</html>
